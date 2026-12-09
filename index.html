@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EkoFlow Engineering Team Productivity</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a board on the depot wall, read from across the room
+   IDEA a pump-station pressure gauge: the needle shows team output against normal
+   PICTURE large semicircular gauge with the three bonus zones marked on the dial
+   COLOUR EkoFlow pale blue ground, navy ink, brand-blue bonus zones, EkoFlow navy needle
+   TYPE Plus Jakarta Sans (the website's face)
+   LAYOUT gauge left, readout and band right on a laptop/TV; stacked on a phone */
+:root{color-scheme:light dark;--bg:light-dark(#eaeffa,#0c1832);--panel:light-dark(#ffffff,#132753);--ink:light-dark(#132753,#eaeffa);--mute:light-dark(#4a5d86,#a9b8d9);--rule:light-dark(#d6e0f5,#24396b);--ptr:light-dark(#132753,#cfdcfb);--blue:#2969f5;--z0:light-dark(#d6e0f5,#1d3264);--z1:light-dark(#a9c4fb,#2a4f9e);--z2:light-dark(#5f93f8,#3b6fe0);--z3:light-dark(#2969f5,#5b93ff);--z4:light-dark(#1a3f9e,#9cbcff);--kd:light-dark(#fff,#0c1832)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.5 'Plus Jakarta Sans',system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,3.5vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2{line-height:1.05;letter-spacing:-.02em;margin:0;text-wrap:balance}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.brand{background:#fff;border-bottom:4px solid var(--blue)}
+.brand .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px 24px;flex-wrap:wrap;padding-block:14px;padding-inline:max(5vw,16px)}
+.brand img{height:clamp(36px,4.5vw,52px);width:auto;display:block}
+.brand span{color:#132753;font-weight:700;font-size:15px}
+</style>
+<header class="brand"><div class="wrap"><img src="logo.png" alt="EkoFlow"><span>Engineering Team Productivity</span></div></header>
+
+<style>
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px 24px;margin-bottom:clamp(16px,2.5vw,32px)}
+.top h1{font-size:clamp(32px,4vw,52px);font-weight:800}
+.asof{color:var(--mute);font-size:15px}
+.hero{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:clamp(20px,3vw,48px);align-items:center}
+.gauge{background:var(--panel);border:1px solid var(--rule);border-radius:14px;padding:12px}
+.fig{position:relative;aspect-ratio:2/1.18;width:100%}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font-family:'Plus Jakarta Sans',system-ui,sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--panel);stroke-width:4px}
+.read .lab{font-size:17px;color:var(--mute);margin:0}
+.big{font-size:clamp(84px,12vw,168px);font-weight:800;line-height:.95;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.bandbox{margin-top:18px;border-radius:12px;padding:16px 20px;background:var(--z0);color:var(--ink);display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 16px}
+.bandbox .amt{font-size:clamp(32px,4vw,48px);font-weight:800;white-space:nowrap}
+.bandbox .what{font-size:17px;font-weight:500}
+.next{margin:14px 0 0;font-size:17px}
+.note{margin:10px 0 0;font-size:14px;color:var(--mute)}
+@media(max-width:760px){.hero{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band">
+<div class="wrap">
+  <div class="top">
+    <h1 id="title">Team productivity this month</h1>
+    <span class="asof" id="asof"></span>
+  </div>
+  <div class="hero">
+    <div class="gauge"><div class="fig"><svg id="dial" role="img" aria-label="Productivity gauge"></svg></div></div>
+    <div class="read">
+      <p class="lab" id="monthlab">December so far</p>
+      <div class="big" id="idx">–</div>
+      <p class="lab">Productivity Index · 100 is a normal month</p>
+      <div class="bandbox" id="bandbox"><span class="what" id="bandwhat"></span><span class="amt" id="bandamt"></span></div>
+      <p class="next" id="next"></p>
+      <p class="note" id="early"></p>
+    </div>
+  </div>
+</div>
+</section>
+
+<style>
+.hist{border-top:1px solid var(--rule)}
+.hist h2{font-size:clamp(24px,2.6vw,32px);font-weight:700;margin-bottom:18px}
+.rows{display:grid;gap:6px}
+.row{display:grid;grid-template-columns:5.5em minmax(0,1fr) 3.2em 4.2em;align-items:center;gap:12px;font-variant-numeric:tabular-nums}
+.row .m{color:var(--mute);white-space:nowrap}
+.track{position:relative;height:26px;background:var(--panel);border:1px solid var(--rule);border-radius:6px;overflow:hidden}
+.fill{position:absolute;inset:0 auto 0 0;border-radius:5px 0 0 5px}
+.hund{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink);opacity:.55}
+.row .v{text-align:right;font-weight:700}
+.row .b{text-align:right;white-space:nowrap}
+.row.cur .m,.row.cur .v{color:var(--ptr)}
+.trial{margin:-8px 0 16px;color:var(--mute);max-width:70ch}
+.key{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:16px;font-size:15px;color:var(--mute)}
+.key i{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:6px}
+</style>
+<section class="band hist">
+<div class="wrap">
+  <h2 id="histtitle">Month by month</h2>
+  <p class="trial" id="trial">December is a trial run so everyone can see how it works. The scheme starts in January 2027, and each month's result is added here.</p>
+  <div class="rows" id="rows"></div>
+  <div class="key">
+    <span><i style="background:var(--z0)"></i>Below 105: no bonus</span>
+    <span><i style="background:var(--z1)"></i>105 to 107: £100</span>
+    <span><i style="background:var(--z2)"></i>108 to 111: £200</span>
+    <span><i style="background:var(--z3)"></i>112 to 119: £300</span>
+    <span><i style="background:var(--z4)"></i>120 and over: £450</span>
+  </div>
+</div>
+</section>
+
+<style>
+.how{border-top:1px solid var(--rule)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(16em,1fr));gap:clamp(16px,3vw,40px)}
+.cols h3{font-size:19px;margin:0 0 6px;letter-spacing:-.01em}
+.cols p{margin:0;color:var(--ink);max-width:62ch}
+.draft{margin-top:22px;font-size:14px;color:var(--mute)}
+</style>
+<section class="band how">
+<div class="wrap cols">
+  <div><h3>What the number measures</h3><p>Service work completed for every hour the team is paid, compared with what is normal for this time of year. 100 means a normal month. Key metric; getting more jobs done in the same hours.</p></div>
+  <div><h3>What counts</h3><p>Services (including monthly service plan payments), call-outs, repairs and compliance visits. Other work such as CCTV, jetting, parts, installations, tanker emptying and work done by outside contractors don't count.</p></div>
+  <div><h3>How the bonus works</h3><p>It's one team number, so every job counts. The month's final index sets the same bonus for every engineer in the scheme, paid pro rata to hours worked.</p></div>
+</div>
+</section>
+
+<style>
+.moves{background:var(--panel);border-block:1px solid var(--rule)}
+.moves h2,.faq h2{font-size:clamp(24px,2.6vw,32px);font-weight:700;margin-bottom:18px}
+.tips{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:14px;margin:0;padding:0;list-style:none}
+.tips li{background:var(--bg);border:1px solid var(--rule);border-radius:10px;padding:14px 16px}
+.tips b{display:block;font-size:18px;margin-bottom:4px}
+.tips span{color:var(--mute);font-size:16px}
+.faq details{border-top:1px solid var(--rule);padding:4px 0}
+.faq details:last-of-type{border-bottom:1px solid var(--rule)}
+.faq summary{cursor:pointer;font-weight:700;font-size:18px;padding:12px 0;min-height:44px;list-style-position:outside}
+.faq summary:focus-visible{outline:3px solid var(--ptr);outline-offset:2px}
+.faq details p{margin:0 0 14px;max-width:68ch}
+</style>
+<section class="band moves">
+<div class="wrap">
+  <h2>What moves the number</h2>
+  <ul class="tips">
+    <li><b>Take the next job</b><span>The more jobs, the more billed hours.</span></li>
+    <li><b>Fix it first time</b><span>A return visit uses paid hours twice for one job.</span></li>
+    <li><b>Finish the paperwork</b><span>Work counts once it's invoiced, so complete job sheets the same day.</span></li>
+  </ul>
+</div>
+</section>
+
+<section class="band faq">
+<div class="wrap">
+  <h2>Questions</h2>
+  <details><summary>Who gets the bonus?</summary><p>Senior engineers who have been in the role for six months or more. Everyone's work counts towards the team number from day one. Everyone in the scheme gets the same amount, worked out from the team's index for the month.</p></details>
+  <details><summary>When is it paid?</summary><p>The index is final once all the month's work has been invoiced. The bonus is then paid through payroll the following month.</p></details>
+  <details><summary>What if I'm on holiday or off sick?</summary><p>Booked holiday counts as hours worked, so it doesn't reduce your bonus. Unauthorised absence does. The bonus is paid in proportion to the contracted hours you worked that month.</p></details>
+  <details><summary>Why compare with last year?</summary><p>Some months are always busier than others. Comparing each month with the same month last year, and with the last six months, means a quiet January is judged fairly against other Januaries.</p></details>
+  <details><summary>What happens when prices go up?</summary><p>When the price list goes up, the target goes up by the same percentage from the same month, so a price rise on its own doesn't change the index. Only getting more work done does.</p></details>
+</div>
+</section>
+
+<script>
+{
+fetch('board.json',{cache:'no-store'}).then(r=>r.json()).then(DATA=>{
+const BANDS=[{from:0,amt:0,c:'var(--z0)'},{from:105,amt:100,c:'var(--z1)'},{from:108,amt:200,c:'var(--z2)',k:'#fff'},{from:112,amt:300,c:'var(--z3)',k:'var(--kd)'},{from:120,amt:450,c:'var(--z4)',k:'var(--kd)'}];
+const bandOf=i=>BANDS.filter(b=>i>=b.from).pop();
+const LO=60,HI=160;
+const $=id=>document.getElementById(id);
+const cur=DATA.current;
+const d=new Date(DATA.asof+'T12:00:00');
+$('asof').textContent='Updated '+d.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});
+$('monthlab').textContent=new Date(d.getFullYear(),d.getMonth(),1).toLocaleDateString('en-GB',{month:'long'})+(DATA.trial?' so far (trial)':' so far');
+$('idx').textContent=cur.i==null?'–':String(cur.i);
+const bd=bandOf(cur.i);
+$('bandbox').style.background=bd.c;if(bd.k)$('bandbox').style.color=bd.k;
+$('bandwhat').textContent=bd.amt?(DATA.trial?'Trial run: would be':'On track for'):'Not yet in a bonus band';
+$('bandamt').textContent=bd.amt?('£'+bd.amt+' each'):'';
+const nxt=BANDS.find(b=>b.from>cur.i);
+$('next').textContent=nxt?('Reach '+nxt.from+' for £'+nxt.amt+' each.'):'Top band reached. Hold it to the end of the month.';
+if(cur.i==null)$('early').textContent='No work has been invoiced yet this month.';else if(DATA.workdaysDone<DATA.workdaysAll*0.4)$('early').textContent='Working day '+DATA.workdaysDone+' of '+DATA.workdaysAll+'. Early in the month the number swings a lot; the final index is set on the last day.';
+const pt=(cx,cy,r,v)=>{const a=Math.PI*(1-(Math.min(HI,Math.max(LO,v))-LO)/(HI-LO));return[cx+r*Math.cos(a),cy-r*Math.sin(a)]};
+const arc=(cx,cy,r,a,b)=>{const[x1,y1]=pt(cx,cy,r,a),[x2,y2]=pt(cx,cy,r,b);return`M${x1} ${y1}A${r} ${r} 0 0 1 ${x2} ${y2}`};
+const dial=$('dial');
+const draw=()=>{
+  const W=dial.clientWidth,H=dial.clientHeight;if(!W||!H)return;
+  const cx=W/2,cy=H*0.84,r=Math.min(W/2-28,cy-24),sw=Math.max(18,r*0.16);
+  const fs=W<420?12:14;
+  let s='';
+  const zones=[[LO,105,'var(--z0)'],[105,108,'var(--z1)'],[108,112,'var(--z2)'],[112,120,'var(--z3)'],[120,HI,'var(--z4)']];
+  zones.forEach(([a,b,c])=>{s+=`<path d="${arc(cx,cy,r,a,b)}" fill="none" stroke="${c}" stroke-width="${sw}"/>`});
+  for(let v=LO;v<=HI;v+=5){const big=v%20===0;const[x1,y1]=pt(cx,cy,r+sw/2+2,v),[x2,y2]=pt(cx,cy,r+sw/2+(big?12:6),v);s+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="var(--mute)" stroke-width="${big?2:1}"/>`;
+    if(big&&!(W<420&&(v===80||v===140))){const[tx,ty]=pt(cx,cy,r-sw/2-16,v);s+=`<text x="${tx}" y="${ty+5}" text-anchor="middle" font-size="${fs}" fill="var(--mute)">${v}</text>`}}
+  const[hx1,hy1]=pt(cx,cy,r-sw/2,100),[hx2,hy2]=pt(cx,cy,r+sw/2,100);
+  s+=`<line x1="${hx1}" y1="${hy1}" x2="${hx2}" y2="${hy2}" stroke="var(--ink)" stroke-width="3"/>`;
+  const[nx,ny]=pt(cx,cy,r+sw/2-2,100);s+=`<text x="${nx}" y="${ny-sw*0.2-14}" text-anchor="middle" font-size="${fs}" font-weight="700">100 normal</text>`;
+  [[105,'£100'],[108,'£200'],[112,'£300'],[120,'£450']].forEach(([v,t])=>{if(W<420&&(v===108||v===112))return;const[x,y]=pt(cx,cy,r+sw/2+26,v+1.5);s+=`<text x="${x}" y="${y}" text-anchor="start" font-size="${fs}" font-weight="700">${t}</text>`});
+  const[px,py]=pt(cx,cy,r-sw*0.2,cur.i==null?100:cur.i);const L=Math.hypot(px-cx,py-cy),ux=(px-cx)/L,uy=(py-cy)/L,w=Math.max(6,r*0.035);
+  s+=`<g class="needle"><polygon points="${cx-uy*w},${cy+ux*w} ${px},${py} ${cx+uy*w},${cy-ux*w} ${cx-ux*w*2},${cy-uy*w*2}" fill="var(--ptr)"/><circle cx="${cx}" cy="${cy}" r="${w*2.2}" fill="var(--ptr)"/><circle cx="${cx}" cy="${cy}" r="${w*0.9}" fill="var(--blue)"/></g>`;
+  dial.innerHTML=s;
+};
+const ro=new ResizeObserver(draw);ro.observe(dial);
+const all=[...DATA.months,cur];
+const max=Math.max(160,...all.map(x=>x.i));
+$('rows').innerHTML=all.map(x=>{const b=bandOf(x.i),w=(x.i/max*100).toFixed(1),h=(100/max*100).toFixed(1);const isCur=x===cur;
+  return `<div class="row${isCur?' cur':''}"><span class="m">${isCur?x.m.split(' ')[0]+(DATA.trial?' trial':' so far'):x.m}</span><div class="track"><div class="fill" style="width:${w}%;background:${b.c}"></div><div class="hund" style="left:${h}%"></div></div><span class="v">${x.i}</span><span class="b">${b.amt?'£'+b.amt:'–'}</span></div>`}).join('');
+}).catch(()=>{document.getElementById('idx').textContent='–';document.getElementById('early').textContent='Figures are being updated. Check back shortly.';});
+}
+</script>
+</body>
+</html>
