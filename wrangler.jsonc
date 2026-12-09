@@ -5,5 +5,11 @@
   "assets": {
     "directory": "./",
     "not_found_handling": "404-page"
-  }
+  },
+  "routes": [
+    { "pattern": "ekoflow.cloud", "custom_domain": true },
+    { "pattern": "www.ekoflow.cloud", "custom_domain": true }
+  ],
+  "workers_dev": true,
+  "preview_urls": false
 }
