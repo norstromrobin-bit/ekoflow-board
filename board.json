@@ -1,11 +1,11 @@
 {
- "asof": "2026-12-08",
- "workdaysDone": 6,
+ "asof": "2026-12-10",
+ "workdaysDone": 8,
  "workdaysAll": 21,
  "trial": true,
  "current": {
   "m": "Dec 2026",
-  "i": 114,
+  "i": 112,
   "b": 300
  },
  "months": []
