@@ -1,9 +1,12 @@
 {
-  // Static site for ekoflow.cloud: Cloudflare serves the files in this folder as-is.
+  // ekoflow.cloud: a small Worker (src/worker.js) asks for the login, then serves the files in this folder.
   "name": "ekoflow-board",
+  "main": "src/worker.js",
   "compatibility_date": "2026-12-01",
   "assets": {
     "directory": "./",
+    "binding": "ASSETS",
+    "run_worker_first": true,
     "not_found_handling": "404-page"
   },
   "routes": [
